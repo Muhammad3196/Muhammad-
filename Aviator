@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+
+<title>Aviator Signal Analyzer Pro</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#07111f;
+    color:#fff;
+    min-height:100vh;
+}
+
+.app{
+    width:100%;
+    max-width:900px;
+    margin:auto;
+    padding:18px;
+}
+
+header{
+    text-align:center;
+    padding:20px 10px;
+}
+
+header h1{
+    font-size:30px;
+    color:#00e5ff;
+    margin-bottom:7px;
+}
+
+header p{
+    color:#94a3b8;
+    font-size:14px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+}
+
+.card{
+    background:#0d1a2b;
+    border:1px solid #1e334c;
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:15px;
+}
+
+.full{
+    grid-column:1/-1;
+}
+
+.card h2{
+    font-size:18px;
+    margin-bottom:15px;
+}
+
+input,textarea,select{
+    width:100%;
+    background:#050d18;
+    color:white;
+    border:1px solid #29415d;
+    border-radius:9px;
+    padding:12px;
+    margin-top:7px;
+    margin-bottom:12px;
+    outline:none;
+}
+
+textarea{
+    min-height:120px;
+    resize:vertical;
+}
+
+input:focus,textarea:focus,select:focus{
+    border-color:#00e5ff;
+}
+
+button{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:9px;
+    background:#00c853;
+    color:white;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:7px;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.secondary{
+    background:#243447;
+}
+
+.danger{
+    background:#b91c1c;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.stat{
+    background:#07111f;
+    padding:14px 8px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.stat small{
+    display:block;
+    color:#94a3b8;
+    margin-bottom:7px;
+}
+
+.stat strong{
+    color:#00e5ff;
+    font-size:20px;
+}
+
+.signal{
+    border-radius:14px;
+    padding:20px;
+    text-align:center;
+    margin-top:15px;
+    border:1px solid #334155;
+    background:#111827;
+}
+
+.signal h2{
+    font-size:25px;
+    margin-bottom:8px;
+}
+
+.signal p{
+    color:#cbd5e1;
+    line-height:1.5;
+}
+
+.signal.low{
+    border-color:#00c853;
+    background:#06351f;
+}
+
+.signal.medium{
+    border-color:#f59e0b;
+    background:#402d05;
+}
+
+.signal.high{
+    border-color:#ef4444;
+    background:#450a0a;
+}
+
+.signal.wait{
+    border-color:#64748b;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,td{
+    padding:10px 7px;
+    text-align:center;
+    border-bottom:1px solid #203349;
+    font-size:13px;
+}
+
+th{
+    color:#00e5ff;
+}
+
+.history{
+    max-height:280px;
+    overflow:auto;
+}
+
+.badge{
+    display:inline-block;
+    padding:5px 8px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.green{
+    background:#064e3b;
+    color:#6ee7b7;
+}
+
+.yellow{
+    background:#713f12;
+    color:#fde68a;
+}
+
+.red{
+    background:#7f1d1d;
+    color:#fecaca;
+}
+
+.balance{
+    font-size:25px;
+    color:#00e5ff;
+    margin:10px 0;
+}
+
+.result-box{
+    background:#07111f;
+    border-radius:10px;
+    padding:14px;
+    margin-top:10px;
+}
+
+.result-box p{
+    margin:7px 0;
+    color:#cbd5e1;
+}
+
+.warning{
+    background:#211b06;
+    border:1px solid #705d13;
+    color:#fde68a;
+    border-radius:10px;
+    padding:13px;
+    font-size:12px;
+    line-height:1.5;
+    margin-top:15px;
+}
+
+footer{
+    text-align:center;
+    color:#64748b;
+    padding:20px 0;
+    font-size:12px;
+}
+
+@media(max-width:650px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .full{
+        grid-column:auto;
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    header h1{
+        font-size:25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+    <h1>✈️ AVIATOR SIGNAL ANALYZER PRO</h1>
+    <p>Statistics • Risk Analysis • Bankroll Management</p>
+</header>
+
+<div class="grid">
+
+<!-- ROUND INPUT -->
+<div class="card full">
+
+<h2>📊 Enter Recent Rounds</h2>
+
+<label>Multipliers</label>
+
+<textarea id="roundInput"
+placeholder="Example:
+1.25
+1.08
+2.10
+1.45
+3.20
+1.12
+2.75
+1.30"></textarea>
+
+<button onclick="analyzeRounds()">
+🔍 ANALYZE ROUNDS
+</button>
+
+<button class="secondary" onclick="generateDemo()">
+🧪 LOAD DEMO DATA
+</button>
+
+</div>
+
+<!-- SIGNAL -->
+<div class="card full">
+
+<h2>🎯 Current Signal</h2>
+
+<div id="signalBox" class="signal wait">
+
+<h2 id="signalTitle">
+WAITING FOR DATA
+</h2>
+
+<p id="signalDescription">
+Enter recent multipliers and press Analyze.
+</p>
+
+</div>
+
+</div>
+
+<!-- STATISTICS -->
+<div class="card full">
+
+<h2>📈 Statistics</h2>
+
+<div class="stats">
+
+<div class="stat">
+<small>Rounds</small>
+<strong id="totalRounds">0</strong>
+</div>
+
+<div class="stat">
+<small>Average</small>
+<strong id="average">0x</strong>
+</div>
+
+<div class="stat">
+<small>Highest</small>
+<strong id="highest">0x</strong>
+</div>
+
+<div class="stat">
+<small>Below 2x</small>
+<strong id="below2">0%</strong>
+</div>
+
+<div class="stat">
+<small>2x+</small>
+<strong id="above2">0%</strong>
+</div>
+
+<div class="stat">
+<small>Below 1.20x</small>
+<strong id="below120">0%</strong>
+</div>
+
+</div>
+
+</div>
+
+<!-- BANKROLL -->
+<div class="card">
+
+<h2>💰 Bankroll Calculator</h2>
+
+<label>Bankroll (₦)</label>
+<input id="bankroll" type="number" value="10000">
+
+<label>Stake %</label>
+<input id="stakePercent" type="number" value="1" step="0.1">
+
+<button onclick="calculateStake()">
+CALCULATE STAKE
+</button>
+
+<div class="result-box">
+
+<p>Recommended stake:</p>
+
+<div class="balance" id="stakeResult">
+₦100
+</div>
+
+<p>
+Risk level:
+<strong id="stakeRisk">LOW</strong>
+</p>
+
+</div>
+
+</div>
+
+<!-- TARGET -->
+<div class="card">
+
+<h2>🎯 Target Calculator</h2>
+
+<label>Target Multiplier</label>
+
+<input
+id="target"
+type="number"
+value="1.50"
+step="0.01"
+>
+
+<label>Stake (₦)</label>
+
+<input
+id="targetStake"
+type="number"
+value="100"
+>
+
+<button onclick="calculateTarget()">
+CALCULATE
+</button>
+
+<div class="result-box">
+
+<p>Potential return:</p>
+
+<div class="balance" id="potentialReturn">
+₦150
+</div>
+
+<p>Potential profit:</p>
+
+<strong id="potentialProfit">
+₦50
+</strong>
+
+</div>
+
+</div>
+
+<!-- HISTORY -->
+<div class="card full">
+
+<h2>📜 Signal History</h2>
+
+<div class="history">
+
+<table>
+
+<thead>
+
+<tr>
+<th>Time</th>
+<th>Signal</th>
+<th>Avg</th>
+<th>Below 2x</th>
+</tr>
+
+</thead>
+
+<tbody id="historyBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+<button class="danger" onclick="clearHistory()">
+CLEAR HISTORY
+</button>
+
+</div>
+
+<!-- TELEGRAM -->
+<div class="card full">
+
+<h2>🔔 Telegram Notification Setup</h2>
+
+<p style="color:#94a3b8;font-size:13px;line-height:1.5;margin-bottom:12px;">
+You can connect this analyzer to a Telegram bot later.
+Never enter your SportyBet password here.
+</p>
+
+<label>Telegram Bot Token</label>
+
+<input
+id="telegramToken"
+type="password"
+placeholder="Enter Telegram bot token"
+>
+
+<label>Telegram Chat ID</label>
+
+<input
+id="chatId"
+type="text"
+placeholder="Enter Telegram chat ID"
+>
+
+<button onclick="testTelegram()">
+📨 TEST TELEGRAM
+</button>
+
+</div>
+
+</div>
+
+<div class="warning">
+
+⚠️ IMPORTANT: This application is a statistical analyzer,
+not a guaranteed prediction system. Random multiplier games
+cannot be reliably predicted from previous rounds. A "99% win"
+claim is not supported by this software. Use only money you
+can afford to lose.
+
+</div>
+
+<footer>
+Aviator Signal Analyzer Pro • Local analysis tool
+</footer>
+
+</div>
+
+<script>
+
+/* =========================
+   GLOBAL DATA
+========================= */
+
+let signalHistory =
+    JSON.parse(localStorage.getItem("aviatorHistory") || "[]");
+
+
+/* =========================
+   ROUND PARSER
+========================= */
+
+function getRounds(){
+
+    const text =
+        document.getElementById("roundInput").value;
+
+    return text
+        .split(/[\s,;]+/)
+        .map(Number)
+        .filter(n =>
+            Number.isFinite(n) &&
+            n > 0
+        );
+}
+
+
+/* =========================
+   ANALYZER
+========================= */
+
+function analyzeRounds(){
+
+    const rounds = getRounds();
+
+    if(rounds.length < 5){
+
+        alert(
+            "Please enter at least 5 valid multipliers."
+        );
+
+        return;
+    }
+
+    const total = rounds.length;
+
+    const sum =
+        rounds.reduce(
+            (a,b) => a + b,
+            0
+        );
+
+    const average =
+        sum / total;
+
+    const highest =
+        Math.max(...rounds);
+
+    const below2 =
+        rounds.filter(
+            n => n < 2
+        ).length;
+
+    const above2 =
+        rounds.filter(
+            n => n >= 2
+        ).length;
+
+    const below120 =
+        rounds.filter(
+            n => n < 1.2
+        ).length;
+
+    const below2Percent =
+        (below2 / total) * 100;
+
+    const above2Percent =
+        (above2 / total) * 100;
+
+    const below120Percent =
+        (below120 / total) * 100;
+
+    document.getElementById(
+        "totalRounds"
+    ).textContent = total;
+
+    document.getElementById(
+        "average"
+    ).textContent =
+        average.toFixed(2) + "x";
+
+    document.getElementById(
+        "highest"
+    ).textContent =
+        highest.toFixed(2) + "x";
+
+    document.getElementById(
+        "below2"
+    ).textContent =
+        below2Percent.toFixed(1) + "%";
+
+    document.getElementById(
+        "above2"
+    ).textContent =
+        above2Percent.toFixed(1) + "%";
+
+    document.getElementById(
+        "below120"
+    ).textContent =
+        below120Percent.toFixed(1) + "%";
+
+
+    const signal =
+        calculateSignal(
+            rounds,
+            average,
+            below2Percent
+        );
+
+
+    showSignal(signal);
+
+    saveSignal(
+        signal,
+        average,
+        below2Percent
+    );
+
+}
+
+
+/* =========================
+   SIGNAL ENGINE
+========================= */
+
+function calculateSignal(
+    rounds,
+    average,
+    below2Percent
+){
+
+    const recent =
+        rounds.slice(-5);
+
+    const recentLow =
+        recent.filter(
+            n => n < 2
+        ).length;
+
+    const recentVeryLow =
+        recent.filter(
+            n => n < 1.2
+        ).length;
+
+    const recentHigh =
+        recent.filter(
+            n => n >= 3
+        ).length;
+
+
+    /*
+       This engine deliberately returns
+       RISK INFORMATION instead of claiming
+       that it knows the next random outcome.
+    */
+
+    if(recentHigh >= 3){
+
+        return {
+            type:"HIGH",
+            title:"🔴 HIGH RISK / SKIP",
+            description:
+            "Several recent rounds were high. " +
+            "Do not assume another high multiplier " +
+            "is due."
+        };
+
+    }
+
+
+    if(recentVeryLow >= 3){
+
+        return {
+            type:"MEDIUM",
+            title:"🟡 CAUTION",
+            description:
+            "Several recent rounds were very low. " +
+            "This does not prove that the next round " +
+            "will be higher."
+        };
+
+    }
+
+
+    if(recentLow >= 4){
+
+        return {
+            type:"MEDIUM",
+            title:"🟡 CAUTION",
+            description:
+            "Recent rounds are concentrated below 2x. " +
+            "Treat the pattern as observation only."
+        };
+
+    }
+
+
+    return {
+
+        type:"LOW",
+
+        title:"🟢 LOW-RISK SETUP",
+
+        description:
+        "No extreme pattern was detected in the " +
+        "entered history. This is not a prediction " +
+        "or guarantee of the next result."
+
+    };
+
+}
+
+
+/* =========================
+   SHOW SIGNAL
+========================= */
+
+function showSignal(signal){
+
+    const box =
+        document.getElementById(
+            "signalBox"
+        );
+
+    box.className =
+        "signal " +
+        signal.type.toLowerCase();
+
+    document.getElementById(
+        "signalTitle"
+    ).textContent =
+        signal.title;
+
+    document.getElementById(
+        "signalDescription"
+    ).textContent =
+        signal.description;
+
+}
+
+
+/* =========================
+   HISTORY
+========================= */
+
+function saveSignal(
+    signal,
+    average,
+    below2
+){
+
+    const item = {
+
+        time:
+        new Date().toLocaleTimeString(),
+
+        signal:
+        signal.type,
+
+        average:
+        average.toFixed(2),
+
+        below2:
+        below2.toFixed(1)
+
+    };
+
+    signalHistory.unshift(item);
+
+    signalHistory =
+        signalHistory.slice(0,50);
+
+    localStorage.setItem(
+        "aviatorHistory",
+        JSON.stringify(signalHistory)
+    );
+
+    renderHistory();
+
+}
+
+
+/* =========================
+   RENDER HISTORY
+========================= */
+
+function renderHistory(){
+
+    const body =
+        document.getElementById(
+            "historyBody"
+        );
+
+    body.innerHTML = "";
+
+    signalHistory.forEach(item => {
+
+        let badgeClass = "green";
+
+        if(item.signal === "MEDIUM"){
+            badgeClass = "yellow";
+        }
+
+        if(item.signal === "HIGH"){
+            badgeClass = "red";
+        }
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+
+        <td>${item.time}</td>
+
+        <td>
+            <span class="badge ${badgeClass}">
+                ${item.signal}
+            </span>
+        </td>
+
+        <td>${item.average}x</td>
+
+        <td>${item.below2}%</td>
+
+        `;
+
+        body.appendChild(row);
+
+    });
+
+}
+
+
+/* =========================
+   CLEAR HISTORY
+========================= */
+
+function clearHistory(){
+
+    if(
+        !confirm(
+            "Delete all signal history?"
+        )
+    ){
+        return;
+    }
+
+    signalHistory = [];
+
+    localStorage.removeItem(
+        "aviatorHistory"
+    );
+
+    renderHistory();
+
+}
+
+
+/* =========================
+   BANKROLL
+========================= */
+
+function calculateStake(){
+
+    const bankroll =
+        Number(
+            document.getElementById(
+                "bankroll"
+            ).value
+        );
+
+    const percent =
+        Number(
+            document.getElementById(
+                "stakePercent"
+            ).value
+        );
+
+    if(
+        bankroll <= 0 ||
+        percent <= 0
+    ){
+
+        alert(
+            "Enter valid bankroll and percentage."
+        );
+
+        return;
+    }
+
+    const stake =
+        bankroll *
+        (percent / 100);
+
+    document.getElementById(
+        "stakeResult"
+    ).textContent =
+        naira(stake);
+
+    let risk = "LOW";
+
+    if(percent > 2){
+        risk = "MEDIUM";
+    }
+
+    if(percent > 5){
+        risk = "HIGH";
+    }
+
+    document.getElementById(
+        "stakeRisk"
+    ).textContent =
+        risk;
+
+}
+
+
+/* =========================
+   TARGET CALCULATOR
+========================= */
+
+function calculateTarget(){
+
+    const target =
+        Number(
+            document.getElementById(
+                "target"
+            ).value
+        );
+
+    const stake =
+        Number(
+            document.getElementById(
+                "targetStake"
+            ).value
+        );
+
+    if(
+        target <= 0 ||
+        stake <= 0
+    ){
+
+        alert(
+            "Enter valid values."
+        );
+
+        return;
+    }
+
+    const returnValue =
+        stake * target;
+
+    const profit =
+        returnValue - stake;
+
+    document.getElementById(
+        "potentialReturn"
+    ).textContent =
+        naira(returnValue);
+
+    document.getElementById(
+        "potentialProfit"
+    ).textContent =
+        naira(profit);
+
+}
+
+
+/* =========================
+   NAIRA FORMAT
+========================= */
+
+function naira(number){
+
+    return new Intl.NumberFormat(
+        "en-NG",
+        {
+            style:"currency",
+            currency:"NGN",
+            maximumFractionDigits:2
+        }
+    ).format(number);
+
+}
+
+
+/* =========================
+   DEMO DATA
+========================= */
+
+function generateDemo(){
+
+    const demo = [
+
+        1.12,
+        1.35,
+        2.10,
+        1.08,
+        1.62,
+        3.45,
+        1.24,
+        2.30,
+        1.18,
+        1.51,
+        2.75,
+        1.09,
+        1.44,
+        4.20,
+        1.31,
+        2.04,
+        1.17,
+        1.66,
+        2.80,
+        1.25
+
+    ];
+
+    document.getElementById(
+        "roundInput"
+    ).value =
+        demo.join("\n");
+
+    analyzeRounds();
+
+}
+
+
+/* =========================
+   TELEGRAM TEST
+========================= */
+
+async function testTelegram(){
+
+    const token =
+        document.getElementById(
+            "telegramToken"
+        ).value.trim();
+
+    const chatId =
+        document.getElementById(
+            "chatId"
+        ).value.trim();
+
+    if(!token || !chatId){
+
+        alert(
+            "Enter your Telegram bot token and Chat ID."
+        );
+
+        return;
+    }
+
+    const message =
+        "✈️ Aviator Analyzer Test\n\n" +
+        "Telegram notifications are connected.";
+
+    try{
+
+        const response =
+            await fetch(
+                `https://api.telegram.org/bot${token}/sendMessage`,
+                {
+                    method:"POST",
+
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+
+                    body:JSON.stringify({
+
+                        chat_id:chatId,
+
+                        text:message
+
+                    })
+
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if(data.ok){
+
+            alert(
+                "Telegram test message sent."
+            );
+
+        }else{
+
+            alert(
+                "Telegram error: " +
+                (data.description || "Unknown error")
+            );
+
+        }
+
+    }catch(error){
+
+        alert(
+            "Could not connect to Telegram."
+        );
+
+    }
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+renderHistory();
+
+calculateStake();
+
+calculateTarget();
+
+</script>
+
+</body>
+</html>
